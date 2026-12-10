@@ -111,6 +111,14 @@ def retrieve_meshes(context, hierarchy, rig, container_name, force_vertex_materi
                     vert_inf.bone_inf = _bone_inf
                     vert_inf.xtra_inf = _xtra_inf
 
+                # the engine blends with the stored integer percentages as they are, a sum other than 100
+                # scales the skinned vertex towards the world origin
+                bone_percent = round(vert_inf.bone_inf / (vert_inf.bone_inf + vert_inf.xtra_inf) * 100)
+                vert_inf.bone_inf = bone_percent / 100
+                vert_inf.xtra_inf = (100 - bone_percent) / 100
+                if bone_percent == 100:
+                    vert_inf.xtra_idx = 0
+
                 mesh_struct.vert_infs.append(vert_inf)
 
                 if vert_inf.bone_idx > 0:
