@@ -15,6 +15,9 @@
   multi-bone skinned vertices to be displaced in game
 * Bugfix: exported texture names keep their file extension, it got lost for images with paths relative to a
   saved .blend on Windows
+* Bugfix: imported animations play like in the engine: every import gets its own action instead of adding its
+  keys to the previous one, keys that hold a value are no longer skipped, keys are interpolated linearly instead
+  of bezier, 'binary movement' keys hold the previous value and rotations take the shortest path
 
 ## v0.7.3
 

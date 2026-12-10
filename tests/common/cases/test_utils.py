@@ -813,11 +813,19 @@ class TestUtils(TestCase):
                 compare_dazzles(self, dazzle, actual_dazzles[i])
 
         if animation is not None:
+            for channel in animation.channels:
+                if channel.type == CHANNEL_Q:
+                    channel.data = make_rotations_continuous(channel.data)
             actual_animation = retrieve_animation(self,
                                                   animation.header.name, actual_hiera, rig, timecoded=False)
             compare_animations(self, animation, actual_animation)
 
         if compressed_animation is not None:
+            for channel in compressed_animation.time_coded_channels:
+                if channel.type == CHANNEL_Q:
+                    for time_code, value in zip(channel.time_codes,
+                                                make_rotations_continuous([tc.value for tc in channel.time_codes])):
+                        time_code.value = value
             actual_compressed_animation = retrieve_animation(
                 self, compressed_animation.header.name, actual_hiera, rig, timecoded=True)
             compare_compressed_animations(
