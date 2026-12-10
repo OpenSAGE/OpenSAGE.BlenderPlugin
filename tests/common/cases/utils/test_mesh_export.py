@@ -4,6 +4,7 @@
 import bpy
 import bmesh
 import io
+import struct
 from mathutils import Vector
 from os.path import dirname as up
 from unittest.mock import patch
@@ -150,6 +151,39 @@ class TestMeshExportUtils(TestCase):
             for mesh in mesh_structs:
                 for inf in mesh.vert_infs:
                     self.assertTrue(abs(1.0 - (inf.bone_inf + inf.xtra_inf)) < 0.05)
+
+    def test_retrieve_meshes_writes_bone_weights_as_whole_percents_adding_up_to_100(self):
+        coll = get_collection()
+        mesh = get_mesh(skin=True)
+        create_mesh(self, mesh, coll)
+
+        hierarchy = get_hierarchy()
+        rig = get_or_create_skeleton(hierarchy, coll)
+
+        rig_mesh(mesh, hierarchy, rig)
+
+        meshes = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
+        for mesh_object in meshes:
+            for vertex in mesh_object.data.vertices:
+                if len(vertex.groups) > 1:
+                    vertex.groups[0].weight = 0.57
+                    vertex.groups[1].weight = 0.43
+                elif vertex.groups:
+                    vertex.groups[0].weight = 0.95
+
+        mesh_structs, _ = retrieve_meshes(self, hierarchy, rig, 'container_name')
+
+        self.assertTrue(any(inf.xtra_inf > 0 for mesh in mesh_structs for inf in mesh.vert_infs))
+        for mesh in mesh_structs:
+            for inf in mesh.vert_infs:
+                io_stream = io.BytesIO()
+                inf.write(io_stream)
+                _, xtra_idx, bone_percent, xtra_percent = struct.unpack('<4H', io_stream.getvalue())
+                self.assertEqual(100, bone_percent + xtra_percent)
+                if xtra_percent > 0:
+                    self.assertEqual((57, 43), (bone_percent, xtra_percent))
+                else:
+                    self.assertEqual(0, xtra_idx)
 
     def test_retrieve_meshes_with_vertices_not_rigged_to_any_bone(self):
         coll = get_collection()

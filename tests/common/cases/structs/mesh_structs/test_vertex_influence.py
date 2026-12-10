@@ -2,6 +2,7 @@
 # Written by Stephan Vedder and Michael Schnabel
 
 import io
+import struct
 from tests.common.helpers.mesh_structs.vertex_influence import *
 from tests.utils import TestCase
 from io_mesh_w3d.w3x.io_xml import *
@@ -19,6 +20,14 @@ class TestVertexInfluence(TestCase):
 
         actual = VertexInfluence.read(io_stream)
         compare_vertex_influences(self, expected, actual)
+
+    def test_write_rounds_weights_to_whole_percents(self):
+        influence = get_vertex_influence(bone_inf=0.57, xtra_inf=0.43)
+
+        io_stream = io.BytesIO()
+        influence.write(io_stream)
+
+        self.assertEqual((3, 4, 57, 43), struct.unpack('<4H', io_stream.getvalue()))
 
     def test_write_read_xml(self):
         expected = get_vertex_influence()

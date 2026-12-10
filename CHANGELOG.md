@@ -11,6 +11,8 @@
 * transparency of imported materials is applied again in EEVEE Next (Blender 4.2+)
 * Bugfix: import no longer fails on Blender 4.1 (`Mesh.use_auto_smooth` was removed there, not in 4.2)
 * Bugfix: do not rely on the deprecated truth value of xml elements when writing w3x files
+* Bugfix: bone weights are written as whole percentages that always add up to 100, truncating them caused
+  multi-bone skinned vertices to be displaced in game
 
 ## v0.7.3
 
