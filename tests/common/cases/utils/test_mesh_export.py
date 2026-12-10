@@ -76,8 +76,8 @@ class TestMeshExportUtils(TestCase):
         meshes, _ = retrieve_meshes(self, None, None, 'container_name')
 
         mesh = meshes[0]
-        self.assertEqual(mesh.textures[0].file, 'texture.dds')
-        self.assertEqual(mesh.textures[1].file, 'texture.dds')
+        self.assertEqual(mesh.textures[0].file, 'texture.tga')
+        self.assertEqual(mesh.textures[1].file, 'texture.tga')
 
     def test_texture_without_file_and_extension_is_exported_as_tga(self):
         create_mesh(self, get_mesh(), get_collection())

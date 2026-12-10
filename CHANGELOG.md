@@ -13,8 +13,9 @@
 * Bugfix: do not rely on the deprecated truth value of xml elements when writing w3x files
 * Bugfix: bone weights are written as whole percentages that always add up to 100, truncating them caused
   multi-bone skinned vertices to be displaced in game
-* Bugfix: exported texture names keep their file extension, it got lost for images with paths relative to a
-  saved .blend on Windows
+* Bugfix: exported texture names always end in '.tga' like in EA's models, the game then also finds the compiled
+  '.dds' texture but not the other way around. The name was lost for images with paths relative to a saved .blend
+  on Windows
 * Bugfix: imported animations play like in the engine: every import gets its own action instead of adding its
   keys to the previous one, keys that hold a value are no longer skipped, keys are interpolated linearly instead
   of bezier, 'binary movement' keys hold the previous value and rotations take the shortest path. Visibility fades

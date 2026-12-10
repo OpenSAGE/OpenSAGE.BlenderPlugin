@@ -21,9 +21,7 @@ def get_texture_file_name(image):
     file_name = os.path.basename(bpy.path.abspath(image.filepath))
     if file_name == '':
         file_name = image.name
-    if '.' not in file_name:
-        file_name += '.tga'
-    return file_name
+    return set_texture_extension_to_tga(file_name)
 
 
 def append_texture_if_valid(texture, used_textures):
