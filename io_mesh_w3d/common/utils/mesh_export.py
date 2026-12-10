@@ -268,12 +268,9 @@ def retrieve_meshes(context, hierarchy, rig, container_name, force_vertex_materi
                 if base_col_tex is not None and base_col_tex.image is not None:
                     info = TextureInfo()
                     img = base_col_tex.image
-                    filepath = os.path.basename(img.filepath)
-                    if filepath == '':
-                        filepath = img.name
                     tex = Texture(
                         id=img.name,
-                        file=filepath,
+                        file=get_texture_file_name(img),
                         texture_info=info)
                     mesh_struct.textures.append(tex)
                     shader.texturing = 1

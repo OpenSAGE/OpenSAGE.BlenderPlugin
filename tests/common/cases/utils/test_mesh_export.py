@@ -79,6 +79,16 @@ class TestMeshExportUtils(TestCase):
         self.assertEqual(mesh.textures[0].file, 'texture.dds')
         self.assertEqual(mesh.textures[1].file, 'texture.dds')
 
+    def test_texture_without_file_and_extension_is_exported_as_tga(self):
+        create_mesh(self, get_mesh(), get_collection())
+        for image in bpy.data.images:
+            image.filepath = ''
+            image.name = 'texture'
+
+        meshes, _ = retrieve_meshes(self, None, None, 'container_name')
+
+        self.assertEqual('texture.tga', meshes[0].textures[0].file)
+
     def test_retrieve_meshes_with_meshes_in_edit_mode(self):
         mesh = get_mesh()
         create_mesh(self, mesh, get_collection())

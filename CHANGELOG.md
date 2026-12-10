@@ -13,6 +13,8 @@
 * Bugfix: do not rely on the deprecated truth value of xml elements when writing w3x files
 * Bugfix: bone weights are written as whole percentages that always add up to 100, truncating them caused
   multi-bone skinned vertices to be displaced in game
+* Bugfix: exported texture names keep their file extension, it got lost for images with paths relative to a
+  saved .blend on Windows
 
 ## v0.7.3
 

@@ -1,6 +1,7 @@
 # <pep8 compliant>
 # Written by Stephan Vedder and Michael Schnabel
 
+import os
 import bpy
 from mathutils import Vector
 from ...w3d.structs.mesh_structs.shader import *
@@ -13,6 +14,16 @@ DEFAULT_W3D = 'DefaultW3D.fx'
 def set_texture_extension_to_tga(texture_name):
     # the engine searches for .tga by default or replaces it with .dds
     return texture_name.rsplit('.', 1)[0] + '.tga'
+
+
+def get_texture_file_name(image):
+    # relative paths have to be resolved first, on windows '//dir\file.dds' is parsed as a network share
+    file_name = os.path.basename(bpy.path.abspath(image.filepath))
+    if file_name == '':
+        file_name = image.name
+    if '.' not in file_name:
+        file_name += '.tga'
+    return file_name
 
 
 def append_texture_if_valid(texture, used_textures):
@@ -84,7 +95,7 @@ def append_property(shader_mat, type, name, value, default=None):
         elif value.image is None:
             return
         else:
-            value = value.image.name
+            value = get_texture_file_name(value.image)
     elif type == 2:
         if default is None:
             default = 0.0
