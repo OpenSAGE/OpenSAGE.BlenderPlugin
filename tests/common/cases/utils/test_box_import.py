@@ -41,3 +41,15 @@ class TestBoxImportUtils(TestCase):
         rig_box(box, hierarchy, fake_rig, sub_object)
 
         self.assertTrue('BOUNDINGBOX' in bpy.data.objects)
+
+    def test_import_box_spans_extend_around_the_center(self):
+        box = get_collision_box()
+        box.center = Vector((1.0, 2.0, 5.0))
+        box.extend = Vector((1.0, 2.0, 5.0))
+
+        create_box(box, bpy.context.scene.collection)
+
+        box_object = bpy.data.objects[box.name()]
+        corners = [box_object.matrix_basis @ vertex.co for vertex in box_object.data.vertices]
+        compare_vectors(self, Vector((0.0, 0.0, 0.0)), Vector([min(c[i] for c in corners) for i in range(3)]))
+        compare_vectors(self, Vector((2.0, 4.0, 10.0)), Vector([max(c[i] for c in corners) for i in range(3)]))

@@ -19,6 +19,8 @@
   keys to the previous one, keys that hold a value are no longer skipped, keys are interpolated linearly instead
   of bezier, 'binary movement' keys hold the previous value and rotations take the shortest path. Visibility fades
   are blended like the other channels, only bit channels switch on and off
+* Bugfix: boxes are imported and exported the way the engine places them, spanning from center - extend to
+  center + extend. The location, rotation and scale of the box object are taken into account
 
 ## v0.7.3
 

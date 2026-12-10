@@ -33,7 +33,29 @@ class TestBoxExportUtils(TestCase):
         actual = boxes[0]
 
         compare_vectors(self, Vector((0, 0, 0)), actual.center)
-        compare_vectors(self, Vector((1, 1, 1)), actual.extend)
+        compare_vectors(self, Vector((0.5, 0.5, 0.5)), actual.extend)
+
+    def test_box_export_uses_the_transformed_box(self):
+        box = bpy.data.meshes.new('box')
+
+        b_mesh = bmesh.new()
+        bmesh.ops.create_cube(b_mesh, size=2)
+        bmesh.ops.translate(b_mesh, verts=b_mesh.verts, vec=(0, 0, 1))
+        b_mesh.to_mesh(box)
+
+        prepare_bmesh(self, box)
+
+        box_object = bpy.data.objects.new(box.name, box)
+        box_object.data.object_type = 'BOX'
+        box_object.location = Vector((1, 2, 3))
+        box_object.scale = Vector((1, 2, 3))
+
+        link_object_to_active_scene(box_object, bpy.context.scene.collection)
+
+        actual = retrieve_boxes('anything')[0]
+
+        compare_vectors(self, Vector((1, 2, 6)), actual.center)
+        compare_vectors(self, Vector((1, 2, 3)), actual.extend)
 
     def test_box_export_collision_types(self):
         box = bpy.data.meshes.new('box')
@@ -56,4 +78,4 @@ class TestBoxExportUtils(TestCase):
         actual = boxes[0]
 
         compare_vectors(self, Vector((0, 0, 0)), actual.center)
-        compare_vectors(self, Vector((1, 1, 1)), actual.extend)
+        compare_vectors(self, Vector((0.5, 0.5, 0.5)), actual.extend)
