@@ -11,6 +11,17 @@
 * transparency of imported materials is applied again in EEVEE Next (Blender 4.2+)
 * Bugfix: import no longer fails on Blender 4.1 (`Mesh.use_auto_smooth` was removed there, not in 4.2)
 * Bugfix: do not rely on the deprecated truth value of xml elements when writing w3x files
+* Bugfix: bone weights are written as whole percentages that always add up to 100, truncating them caused
+  multi-bone skinned vertices to be displaced in game
+* Bugfix: exported texture names always end in '.tga' like in EA's models, the game then also finds the compiled
+  '.dds' texture but not the other way around. The name was lost for images with paths relative to a saved .blend
+  on Windows
+* Bugfix: imported animations play like in the engine: every import gets its own action instead of adding its
+  keys to the previous one, keys that hold a value are no longer skipped, keys are interpolated linearly instead
+  of bezier, 'binary movement' keys hold the previous value and rotations take the shortest path. Visibility fades
+  are blended like the other channels, only bit channels switch on and off
+* Bugfix: boxes are imported and exported the way the engine places them, spanning from center - extend to
+  center + extend. The location, rotation and scale of the box object are taken into account
 
 ## v0.7.3
 

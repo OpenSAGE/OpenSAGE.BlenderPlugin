@@ -12,11 +12,15 @@ def retrieve_boxes(container_name):
         if mesh_object.data.object_type != 'BOX':
             continue
         name = container_name + '.' + mesh_object.name
+        # the engine spans boxes from center - extend to center + extend
+        corners = [mesh_object.matrix_basis @ vertex.co for vertex in mesh_object.data.vertices]
+        lower = Vector([min(corner[i] for corner in corners) for i in range(3)])
+        upper = Vector([max(corner[i] for corner in corners) for i in range(3)])
         box = CollisionBox(
             name_=name,
-            center=mesh_object.location)
+            center=(lower + upper) / 2)
 
-        box.extend = get_aa_box(mesh_object.data.vertices)
+        box.extend = (upper - lower) / 2
 
         box.box_type = int(mesh_object.data.box_type)
 

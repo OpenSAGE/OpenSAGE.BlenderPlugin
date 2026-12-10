@@ -46,6 +46,16 @@ def get_animation_channel(type=1, pivot=0):
     return channel
 
 
+def make_rotations_continuous(quaternions):
+    # q and -q are the same rotation, the import keeps consecutive keys on the same side
+    result = []
+    for quaternion in quaternions:
+        if result and result[-1].dot(quaternion) < 0:
+            quaternion = -quaternion
+        result.append(quaternion)
+    return result
+
+
 def compare_animation_channels(self, expected, actual):
     self.assertEqual(expected.first_frame, actual.first_frame)
     self.assertEqual(expected.last_frame, actual.last_frame)
