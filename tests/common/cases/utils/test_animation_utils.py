@@ -1,6 +1,7 @@
 # <pep8 compliant>
 # Written by Stephan Vedder and Michael Schnabel
 
+import unittest
 import bpy
 from unittest.mock import patch
 from mathutils import Vector
@@ -204,3 +205,33 @@ class TestAnimationUtils(TestCase):
         fcurve = self.fcurves(rig, bone_name, 'location')[0]
         self.assertAlmostEqual(1.0, fcurve.evaluate(5), 5)
         self.assertAlmostEqual(4.0, fcurve.evaluate(15), 5)
+
+    def visibility_fcurve(self, rig, bone_name):
+        path = f'bones["{bone_name}"].visibility'
+        return next(fcu for fcu in iter_action_fcurves(rig.data.animation_data) if fcu.data_path == path)
+
+    @unittest.skipIf(bpy.app.version == (4, 4, 3), 'bone visibility channels are not supported for blender 4.4.3')
+    def test_imported_visibility_fades_are_interpolated_linearly(self):
+        rig, bone_name = self.import_time_coded_channel(CHANNEL_VIS, [(0, 0.0), (10, 1.0)])
+
+        self.assertAlmostEqual(0.5, self.visibility_fcurve(rig, bone_name).evaluate(5), 5)
+
+    @unittest.skipIf(bpy.app.version == (4, 4, 3), 'bone visibility channels are not supported for blender 4.4.3')
+    def test_imported_binary_movement_visibility_keys_hold_the_previous_value(self):
+        rig, bone_name = self.import_time_coded_channel(
+            CHANNEL_VIS, [(0, 0.0), (10, 1.0)], interpolated=[False, True])
+
+        self.assertAlmostEqual(0.0, self.visibility_fcurve(rig, bone_name).evaluate(5), 5)
+
+    @unittest.skipIf(bpy.app.version == (4, 4, 3), 'bone visibility channels are not supported for blender 4.4.3')
+    def test_imported_visibility_bits_switch_without_blending(self):
+        hierarchy = get_hierarchy()
+        rig = get_or_create_skeleton(hierarchy, get_collection())
+        animation = get_animation_empty()
+        animation.channels = [AnimationBitChannel(first_frame=0, last_frame=2, pivot=1, data=[True, False, True])]
+
+        create_animation(self, rig, animation, hierarchy)
+
+        fcurve = self.visibility_fcurve(rig, hierarchy.pivots[1].name)
+        self.assertAlmostEqual(1.0, fcurve.evaluate(0.5), 5)
+        self.assertAlmostEqual(0.0, fcurve.evaluate(1.5), 5)

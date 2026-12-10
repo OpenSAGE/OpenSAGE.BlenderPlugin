@@ -84,16 +84,20 @@ def set_keyframe(context, bone, channel, frame, value, previous=None):
     return value
 
 
+def keyed_path(bone, channel):
+    if is_visibility(channel):
+        return bone.path_from_id('visibility' if isinstance(bone, bpy.types.Bone) else 'hide_viewport')
+    return bone.path_from_id('location' if is_translation(channel) else 'rotation_quaternion')
+
+
 def apply_timecoded(context, bone, channel, step_keys):
     previous = None
     for i, key in enumerate(channel.time_codes):
         previous = set_keyframe(context, bone, channel, key.time_code, key.value, previous)
         # the flag marks a 'binary movement' key: the engine holds the previous key's value until this key
-        if key.interpolated and i > 0 and not is_visibility(channel):
-            if is_translation(channel):
-                step_keys.add((bone.path_from_id('location'), channel.type, channel.time_codes[i - 1].time_code))
-            else:
-                step_keys.add((bone.path_from_id('rotation_quaternion'), None, channel.time_codes[i - 1].time_code))
+        if key.interpolated and i > 0:
+            index = channel.type if is_translation(channel) else None
+            step_keys.add((keyed_path(bone, channel), index, channel.time_codes[i - 1].time_code))
 
 
 def apply_motion_channel_time_coded(context, bone, channel):
@@ -116,12 +120,15 @@ def apply_adaptive_delta(context, bone, channel):
         previous = set_keyframe(context, bone, channel, i, data[i], previous)
 
 
-def apply_uncompressed(context, bone, channel):
+def apply_uncompressed(context, bone, channel, step_keys):
     previous = None
     for index in range(channel.last_frame - channel.first_frame + 1):
         data = channel.data[index]
         frame = index + channel.first_frame
         previous = set_keyframe(context, bone, channel, frame, data, previous)
+        # bit channels switch visibility on and off, only fade channels are blended
+        if isinstance(channel, AnimationBitChannel):
+            step_keys.add((keyed_path(bone, channel), None, frame))
 
 
 def is_redundant(points, i):
@@ -151,14 +158,14 @@ def remove_redundant_keys(fcurve):
 def set_interpolation(animation_data, step_keys):
     # the engine interpolates linearly between keys, blender defaults to bezier
     for fcurve in iter_action_fcurves(animation_data):
-        is_visibility_curve = fcurve.data_path.endswith(('visibility', 'hide_viewport'))
+        is_boolean_curve = fcurve.data_path.endswith('hide_viewport')
         for keyframe in fcurve.keyframe_points:
             frame = int(round(keyframe.co.x))
             is_step = (fcurve.data_path, fcurve.array_index, frame) in step_keys \
                 or (fcurve.data_path, None, frame) in step_keys
-            keyframe.interpolation = 'CONSTANT' if is_visibility_curve or is_step else 'LINEAR'
+            keyframe.interpolation = 'CONSTANT' if is_boolean_curve or is_step else 'LINEAR'
         # the timecoded export expects all components of a rotation to share the same keys
-        if is_visibility_curve or fcurve.data_path.endswith('location'):
+        if fcurve.data_path.endswith(('visibility', 'hide_viewport', 'location')):
             remove_redundant_keys(fcurve)
 
 
@@ -202,7 +209,8 @@ def create_animation(context, rig, animation, hierarchy):
         process_channels(context, hierarchy, animation.adaptive_delta_channels, rig, apply_adaptive_delta)
         process_motion_channels(context, hierarchy, animation.motion_channels, rig)
     else:
-        process_channels(context, hierarchy, animation.channels, rig, apply_uncompressed)
+        process_channels(context, hierarchy, animation.channels, rig,
+                         lambda context, bone, channel: apply_uncompressed(context, bone, channel, step_keys))
 
     for target in targets:
         set_interpolation(target.animation_data, step_keys)

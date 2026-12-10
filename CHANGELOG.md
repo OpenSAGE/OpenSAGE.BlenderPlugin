@@ -17,7 +17,8 @@
   saved .blend on Windows
 * Bugfix: imported animations play like in the engine: every import gets its own action instead of adding its
   keys to the previous one, keys that hold a value are no longer skipped, keys are interpolated linearly instead
-  of bezier, 'binary movement' keys hold the previous value and rotations take the shortest path
+  of bezier, 'binary movement' keys hold the previous value and rotations take the shortest path. Visibility fades
+  are blended like the other channels, only bit channels switch on and off
 
 ## v0.7.3
 
